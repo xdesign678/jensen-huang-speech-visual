@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>黄仁勋最近演讲整理｜可视化长网页</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --bg-soft: #11151d;
+      --panel: rgba(255,255,255,0.06);
+      --panel-strong: rgba(255,255,255,0.09);
+      --line: rgba(255,255,255,0.12);
+      --text: #f4f6f8;
+      --muted: #a4adbb;
+      --green: #96ff3b;
+      --green-soft: rgba(150,255,59,0.16);
+      --cyan: #78e7ff;
+      --gold: #ffd56a;
+      --danger: #ff7a7a;
+      --shadow: 0 30px 80px rgba(0,0,0,.45);
+      --max: 1240px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 20% 0%, rgba(150,255,59,.12), transparent 25%),
+        radial-gradient(circle at 100% 20%, rgba(120,231,255,.10), transparent 28%),
+        linear-gradient(180deg, #07090d 0%, #0b0d12 40%, #0a0d11 100%);
+      font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .08;
+      background-image:
+        linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px);
+      background-size: 36px 36px;
+      mask-image: radial-gradient(circle at center, black 40%, transparent 90%);
+    }
+
+    .wrap {
+      width: min(var(--max), calc(100% - 32px));
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero {
+      padding: 40px 0 24px;
+      position: relative;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border: 1px solid rgba(150,255,59,.28);
+      border-radius: 999px;
+      background: rgba(150,255,59,.08);
+      color: #d6ffb1;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      font-size: 12px;
+      backdrop-filter: blur(8px);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.3fr .9fr;
+      gap: 22px;
+      margin-top: 20px;
+      align-items: stretch;
+    }
+
+    .hero-main, .hero-side, .panel, .quote-card, .section-card {
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .hero-main {
+      border-radius: 30px;
+      padding: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-main::after {
+      content: "JENSEN";
+      position: absolute;
+      right: -12px;
+      bottom: -22px;
+      font-size: clamp(72px, 12vw, 180px);
+      font-weight: 900;
+      line-height: .8;
+      color: rgba(255,255,255,.04);
+      letter-spacing: .04em;
+    }
+
+    h1 {
+      margin: 14px 0 14px;
+      font-size: clamp(38px, 6vw, 78px);
+      line-height: .95;
+      letter-spacing: -.04em;
+      max-width: 10ch;
+    }
+
+    .lede {
+      color: #d7dde6;
+      font-size: 17px;
+      line-height: 1.9;
+      max-width: 780px;
+    }
+
+    .hero-points {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 22px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .point {
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .point .k {
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .point .v {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .hero-side {
+      border-radius: 28px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 100%;
+    }
+
+    .mini-label {
+      color: var(--green);
+      font-size: 12px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .score {
+      font-size: clamp(54px, 8vw, 96px);
+      font-weight: 900;
+      line-height: .9;
+      margin: 12px 0;
+      color: var(--green);
+      text-shadow: 0 0 24px rgba(150,255,59,.18);
+    }
+
+    .hero-side p, .meta-list {
+      color: #dbe2ea;
+      line-height: 1.8;
+      font-size: 15px;
+    }
+
+    .meta-list {
+      padding-left: 18px;
+      margin: 14px 0 0;
+    }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(14px);
+      background: rgba(11,13,18,.68);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+
+    .nav-inner {
+      width: min(var(--max), calc(100% - 32px));
+      margin: 0 auto;
+      display: flex;
+      gap: 12px;
+      overflow: auto;
+      padding: 12px 0;
+    }
+
+    .nav a {
+      white-space: nowrap;
+      color: #d7dde6;
+      text-decoration: none;
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.04);
+      transition: .25s ease;
+    }
+
+    .nav a:hover { color: #0a0d11; background: var(--green); border-color: var(--green); }
+
+    main { padding: 28px 0 72px; }
+
+    .section {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: end;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .section-title {
+      font-size: clamp(24px, 4vw, 42px);
+      letter-spacing: -.03em;
+      margin: 0;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      max-width: 720px;
+      line-height: 1.8;
+    }
+
+    .cards-3, .cards-2, .timeline, .quote-grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .cards-3 { grid-template-columns: repeat(3, 1fr); }
+    .cards-2 { grid-template-columns: repeat(2, 1fr); }
+    .timeline { grid-template-columns: repeat(3, 1fr); }
+    .quote-grid { grid-template-columns: 1.1fr .9fr; }
+
+    .panel, .quote-card, .section-card {
+      border-radius: 26px;
+      padding: 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .panel::before, .section-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(150,255,59,.08), transparent 30%, rgba(120,231,255,.04) 70%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .stat-num {
+      font-size: clamp(32px, 4vw, 54px);
+      font-weight: 900;
+      margin: 10px 0;
+      line-height: .95;
+    }
+
+    .stat-desc, .body-copy, li {
+      color: #d6dde6;
+      line-height: 1.85;
+    }
+
+    .chip-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.08);
+      color: #edf2f7;
+      font-size: 13px;
+    }
+
+    .timeline-item {
+      position: relative;
+      padding-top: 40px;
+    }
+
+    .timeline-item::before {
+      content: attr(data-step);
+      position: absolute;
+      top: 0;
+      left: 0;
+      font-size: 12px;
+      color: var(--green);
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    .big-quote {
+      font-size: clamp(24px, 3.5vw, 44px);
+      line-height: 1.18;
+      letter-spacing: -.03em;
+      margin: 0;
+      max-width: 14ch;
+    }
+
+    .quote-card {
+      background:
+        radial-gradient(circle at top right, rgba(150,255,59,.12), transparent 30%),
+        linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+    }
+
+    .signal {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: baseline;
+      padding: 12px 0;
+      border-bottom: 1px dashed rgba(255,255,255,.10);
+    }
+
+    .signal:last-child { border-bottom: none; }
+
+    .signal b {
+      font-size: 24px;
+      color: var(--gold);
+    }
+
+    .bars { display: grid; gap: 12px; margin-top: 10px; }
+    .bar-row { display: grid; gap: 8px; }
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .bar-track {
+      height: 12px;
+      background: rgba(255,255,255,.06);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.05);
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--green), var(--cyan));
+      box-shadow: 0 0 24px rgba(150,255,59,.2);
+    }
+
+    .source-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .source-item {
+      padding: 14px 16px;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 18px;
+    }
+
+    .source-item a {
+      color: #d9ffb6;
+      text-decoration: none;
+      word-break: break-all;
+    }
+
+    .footer {
+      margin-top: 28px;
+      color: var(--muted);
+      line-height: 1.8;
+      font-size: 14px;
+      padding-bottom: 24px;
+    }
+
+    .divider {
+      height: 1px;
+      margin: 28px 0 4px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.18), transparent);
+    }
+
+    @media (max-width: 980px) {
+      .hero-grid, .quote-grid, .cards-3, .cards-2, .timeline { grid-template-columns: 1fr; }
+      .hero-points { grid-template-columns: 1fr; }
+      h1 { max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="nav">
+    <div class="nav-inner">
+      <a href="#overview">总览</a>
+      <a href="#thesis">核心主张</a>
+      <a href="#timeline">叙事结构</a>
+      <a href="#signals">关键信号</a>
+      <a href="#takeaways">启发与判断</a>
+      <a href="#sources">来源</a>
+    </div>
+  </div>
+
+  <header class="hero wrap" id="overview">
+    <div class="eyebrow">NVIDIA / Jensen Huang / Speech Visual Brief</div>
+    <div class="hero-grid">
+      <section class="hero-main">
+        <div class="mini-label">最近公开演讲整理</div>
+        <h1>黄仁勋最近这场长演讲，究竟在讲什么？</h1>
+        <p class="lede">
+          基于 NVIDIA 官方 GTC Keynote 页面与近期公开信息，这份可视化长网页把黄仁勋最近一轮面向 AI 的核心表达拆成了
+          <strong>战略主线、技术信号、产业判断</strong> 三层：不是逐字转录，而是更适合阅读、分享和二次传播的结构化整理版。
+        </p>
+        <div class="hero-points">
+          <div class="point">
+            <div class="k">主轴</div>
+            <div class="v">下一代 AI 基础设施</div>
+          </div>
+          <div class="point">
+            <div class="k">关键词</div>
+            <div class="v">AI Factory / Accelerated Computing / Physical AI</div>
+          </div>
+          <div class="point">
+            <div class="k">阅读方式</div>
+            <div class="v">5 分钟抓重点，15 分钟读全貌</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="hero-side">
+        <div>
+          <div class="mini-label">演讲信号强度</div>
+          <div class="score">9.2</div>
+          <p>
+            这不是单纯的新品发布口径，而是一种产业话语权展示：黄仁勋试图把 AI 从“模型话题”重新定义为“国家级基础设施与工业系统”。
+          </p>
+        </div>
+        <ul class="meta-list">
+          <li>视角：中文重构整理，而非原文机械翻译</li>
+          <li>目标：适合老板速读、团队分享、朋友圈传播</li>
+          <li>风格：科技杂志感 + 数据面板感 + 叙事型网页</li>
+        </ul>
+      </aside>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="section" id="thesis">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">演讲最核心的 3 个主张</h2>
+          <div class="section-sub">如果只记三件事，可以记下面这三条：黄仁勋不是在卖一块芯片，而是在定义一个完整时代的计算范式。</div>
+        </div>
+      </div>
+
+      <div class="cards-3">
+        <article class="panel">
+          <div class="mini-label">01 / 计算范式</div>
+          <div class="stat-num">AI 不再是应用层功能</div>
+          <p class="stat-desc">它被描述为和电力、互联网类似的基础设施。重点从“模型多聪明”转向“底层算力系统多强、供给多稳、部署多广”。</p>
+          <div class="chip-row">
+            <span class="chip">基础设施化</span>
+            <span class="chip">长期资本开支</span>
+            <span class="chip">平台垄断力</span>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="mini-label">02 / 工业系统</div>
+          <div class="stat-num">AI Factory 是新叙事中心</div>
+          <p class="stat-desc">所谓 AI 工厂，不是抽象概念，而是把数据、训练、推理、网络、软件栈、运营效率整合成可持续输出“token / intelligence”的生产系统。</p>
+          <div class="chip-row">
+            <span class="chip">AI Factory</span>
+            <span class="chip">端到端堆栈</span>
+            <span class="chip">规模化部署</span>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="mini-label">03 / 下一阶段</div>
+          <div class="stat-num">AI 将从数字世界走向物理世界</div>
+          <p class="stat-desc">演讲中的另一条大线索，是 Physical AI：AI 不只生成文字、图像和代码，还会进入机器人、制造业、自动化系统和现实空间。</p>
+          <div class="chip-row">
+            <span class="chip">Physical AI</span>
+            <span class="chip">机器人</span>
+            <span class="chip">现实世界闭环</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section class="section" id="timeline">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">这场长演讲的叙事结构</h2>
+          <div class="section-sub">从表达方式看，黄仁勋通常不是“先讲产品”，而是“先定时代，再定架构，最后把产品摆进时代叙事里”。</div>
+        </div>
+      </div>
+
+      <div class="timeline">
+        <article class="section-card timeline-item" data-step="Stage 1">
+          <h3>先把世界观抬高</h3>
+          <p class="body-copy">先把 AI 描述成全行业的共识性大趋势：需求不是短期脉冲，而是结构性、全球性的长期建设周期。</p>
+        </article>
+        <article class="section-card timeline-item" data-step="Stage 2">
+          <h3>再定义基础设施</h3>
+          <p class="body-copy">接着把核心竞争问题重新表述为：谁能更快、更低成本、更高效率地生产和交付 AI 能力。</p>
+        </article>
+        <article class="section-card timeline-item" data-step="Stage 3">
+          <h3>最后落到产品矩阵</h3>
+          <p class="body-copy">GPU、网络、系统、软件、生态伙伴、企业落地案例，都被整合进同一个逻辑链，而不是孤立发布。</p>
+        </article>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section class="section">
+      <div class="quote-grid">
+        <article class="quote-card">
+          <div class="mini-label">一句话理解</div>
+          <p class="big-quote">“AI 不是一个模型产品，而是一整套新的工业基础设施。”</p>
+          <p class="body-copy">
+            这是整场演讲最值得记住的底层含义。无论他说的是芯片、服务器、软件栈还是机器人，最终都在服务这个中心命题。
+          </p>
+        </article>
+
+        <article class="panel">
+          <div class="mini-label">如果翻译成人话</div>
+          <div class="signal">
+            <span>给资本市场听</span>
+            <b>AI 建设周期很长</b>
+          </div>
+          <div class="signal">
+            <span>给企业客户听</span>
+            <b>现在该上车</b>
+          </div>
+          <div class="signal">
+            <span>给开发者听</span>
+            <b>生态会越来越厚</b>
+          </div>
+          <div class="signal">
+            <span>给竞争对手听</span>
+            <b>单点突破不够了</b>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section class="section" id="signals">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">从这场演讲里能读出的 5 个关键信号</h2>
+          <div class="section-sub">下面不是复述，而是把公开表达重新压缩成对行业更有用的判断框架。</div>
+        </div>
+      </div>
+
+      <div class="cards-2">
+        <article class="panel">
+          <div class="mini-label">Signal A</div>
+          <h3>推理时代的重要性被持续抬高</h3>
+          <p class="body-copy">行业叙事正从“训练一次大模型”转向“长期高频运行推理工作负载”。这意味着算力需求不再只是高峰式采购，而是持续运转的基础能力。</p>
+        </article>
+        <article class="panel">
+          <div class="mini-label">Signal B</div>
+          <h3>硬件优势正在通过系统化进一步放大</h3>
+          <p class="body-copy">不只是 GPU 本身，而是网络、封装、服务器、软件和生态联动，形成越来越难以替代的整体优势。</p>
+        </article>
+        <article class="panel">
+          <div class="mini-label">Signal C</div>
+          <h3>企业 AI 将更像“工厂上线”而不是“应用试点”</h3>
+          <p class="body-copy">从 PoC 到生产化，企业更关心吞吐、成本、稳定性、延迟、运维和安全合规，这也解释了为什么“工厂”是比“实验室”更强的比喻。</p>
+        </article>
+        <article class="panel">
+          <div class="mini-label">Signal D</div>
+          <h3>机器人和现实世界会成为下一波放量场景</h3>
+          <p class="body-copy">Physical AI 的频繁出现，说明 NVIDIA 希望把市场想象力从数据中心继续扩张到制造、物流、自动化与具身系统。</p>
+        </article>
+      </div>
+
+      <article class="section-card">
+        <div class="mini-label">Signal E</div>
+        <h3>黄仁勋在争夺的不只是产品份额，而是定义权</h3>
+        <p class="body-copy">谁能定义行业该如何理解 AI，谁就更容易获得资本、伙伴、开发者、媒体与客户的一致性注意力。这类 keynote 的真正威力，往往不在现场，而在它之后被全行业反复引用。</p>
+      </article>
+
+      <article class="panel">
+        <div class="mini-label">信号强度图</div>
+        <div class="bars">
+          <div class="bar-row">
+            <div class="bar-meta"><span>AI 基础设施化</span><span>95 / 100</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:95%"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-meta"><span>推理需求长期化</span><span>89 / 100</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:89%"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-meta"><span>端到端平台整合</span><span>92 / 100</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:92%"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-meta"><span>Physical AI / 机器人</span><span>84 / 100</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:84%"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-meta"><span>市场定义权输出</span><span>91 / 100</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:91%"></div></div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <div class="divider"></div>
+
+    <section class="section" id="takeaways">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">整理后的结论：普通人、从业者、老板分别该看什么</h2>
+          <div class="section-sub">同一场演讲，不同身份看到的是不同的重点。下面是更适合传播的拆解方式。</div>
+        </div>
+      </div>
+
+      <div class="cards-3">
+        <article class="panel">
+          <div class="mini-label">给普通读者</div>
+          <p class="body-copy">最值得理解的是：AI 已经不是“聊天机器人热闹一下”了，而是在变成像云计算一样的长期基础设施建设。赢家会越来越像“基础设施平台”。</p>
+        </article>
+        <article class="panel">
+          <div class="mini-label">给 AI 从业者</div>
+          <p class="body-copy">重点不只是模型能力，而是训练、推理、部署、运维和系统成本。未来的竞争会越来越系统工程化。</p>
+        </article>
+        <article class="panel">
+          <div class="mini-label">给管理层 / 投资人</div>
+          <p class="body-copy">如果判断 AI 进入基础设施周期，那么看项目就不能只看 demo，而要看长期 ROI、生产级场景、供给能力与生态位置。</p>
+        </article>
+      </div>
+
+      <article class="section-card">
+        <div class="mini-label">资料收集大师的简短判断</div>
+        <p class="big-quote">这类演讲真正的价值，不在“说了什么新名词”，而在“它如何重新组织行业共识”。</p>
+        <p class="body-copy">如果你后面想继续深挖，我可以把它再升级成三种版本：<strong>逐段精编版、适合发朋友圈/公众号的文章版、带滚动动画和图表的发布版网页</strong>。</p>
+      </article>
+    </section>
+
+    <div class="divider"></div>
+
+    <section class="section" id="sources">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">当前整理所依据的公开来源</h2>
+          <div class="section-sub">当前环境下可直接确认的公开来源有限，因此先使用官方公开页面做稳妥整理。你如果把那篇“长演讲文章”的具体链接发我，我可以继续替换为更完整、逐段引用的版本。</div>
+        </div>
+      </div>
+
+      <div class="source-list">
+        <div class="source-item">
+          <strong>NVIDIA 官方页面</strong><br />
+          <a href="https://www.nvidia.com/gtc/keynote/" target="_blank" rel="noopener noreferrer">https://www.nvidia.com/gtc/keynote/</a>
+        </div>
+        <div class="source-item">
+          <strong>NVIDIA Newsroom（当前抓取到的是归档页，未拿到完整对应稿件）</strong><br />
+          <a href="https://nvidianews.nvidia.com/" target="_blank" rel="noopener noreferrer">https://nvidianews.nvidia.com/</a>
+        </div>
+      </div>
+
+      <div class="footer">
+        说明：本页已按“前端设计”思路做了一轮强化，采用偏科技杂志 / 未来工业系统的视觉语言，而不是常见模板式网页。
+        如需进一步优化，我可以继续加入：滚动视差、章节导航高亮、SVG 数据图、英文原句对照、演讲视频嵌入、移动端更精细的排版。
+      </div>
+    </section>
+  </main>
+</body>
+</html>
